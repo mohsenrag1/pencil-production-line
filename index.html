@@ -65,7 +65,7 @@ footer{margin-top:80px;background:var(--ink);color:#d8dad6;padding:28px 0;font-s
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="#top"><i></i>Leadline</a><nav><a href="#line">The line</a><a href="#system">System</a><a href="#running">Screenshots</a><a href="#tools">Tools</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="#top"><i></i>Leadline</a><nav><a href="#line">The line</a><a href="#quality">Quality</a><a href="#system">System</a><a href="#running">Screenshots</a><a href="#tools">Tools</a></nav></div></header>
 <main id="top" class="wrap">
 
 <div class="hero">
@@ -74,7 +74,7 @@ footer{margin-top:80px;background:var(--ink);color:#d8dad6;padding:28px 0;font-s
 <div class="btns"><a class="btn" href="#running">See it running</a><a class="btn alt" href="https://github.com/mohsenrag1/pencil-production-line">View the code</a></div>
 </div>
 
-<div class="stage" aria-label="Exploded drawing of a pencil that assembles itself">
+<div class="stage" id="pencil-drawing" aria-label="Exploded drawing of a pencil that assembles itself">
 <div class="pencil" role="img" aria-label="Pencil made of graphite core, body, eraser holder and eraser"><div class="core"></div><div class="body"></div><div class="holder"></div><div class="eraser"></div></div>
 <div class="labels"><div><em>1</em><b>Graphite core</b><span>The writing part</span></div><div><em>2</em><b>Body</b><span>Holds the core</span></div><div><em>3</em><b>Eraser holder</b><span>The metal ferrule</span></div><div><em>4</em><b>Eraser</b><span>Fitted last</span></div></div>
 </div>
@@ -89,6 +89,16 @@ footer{margin-top:80px;background:var(--ink);color:#d8dad6;padding:28px 0;font-s
 <li><h3>Eraser</h3><p>The eraser is pressed into the holder, then the pencil goes to quality inspection.</p></li>
 </ol>
 <p class="rule"><b>Defects are never silent.</b> A pencil that fails inspection is counted as defective, and the HMI shows the reason.</p>
+</section>
+
+<section id="quality">
+<h2>Quality control and maintenance</h2>
+<p class="intro">Two optional modules go beyond the basic line: an inspection step that explains every defect, and a small maintenance function for the tools.</p>
+<div class="tools">
+<div><h3>Quality control</h3><p>Every finished pencil is inspected. The chance of a defect grows with tool wear and temperature. A defective pencil is blamed on one station, for example "Eraser holder loose or crooked", and counted per station.</p></div>
+<div><h3>Machine faults</h3><p>The line stops in the Fault state on a mechanical jam, on over-temperature (45 °C) or when a tool is worn out. The HMI shows the time and the reason. Reset clears the fault.</p></div>
+<div><h3>Maintenance (CMMS)</h3><p>Each station has a tool-wear value from 0 to 100 %. At 100 % the station faults. With the machine stopped, Replace tools sets all wear values back to 0 %.</p></div>
+</div>
 </section>
 
 <section id="system">
@@ -109,7 +119,8 @@ footer{margin-top:80px;background:var(--ink);color:#d8dad6;padding:28px 0;font-s
 <div class="shots">
 <figure><img src="images/hmi-running.jpg" alt="Operator panel while the line is running" loading="lazy" onerror="this.outerHTML='<div class=ph>Add images/hmi-running.jpg</div>'"><figcaption>The operator panel while the line is running.</figcaption></figure>
 <figure><img src="images/hmi-fault.jpg" alt="Operator panel showing a machine fault" loading="lazy" onerror="this.outerHTML='<div class=ph>Add images/hmi-fault.jpg</div>'"><figcaption>The operator panel after a machine fault.</figcaption></figure>
-<figure class="wide"><img src="images/grafana-dashboard.jpg" alt="Grafana dashboard with live production data" loading="lazy" onerror="this.outerHTML='<div class=ph>Add images/grafana-dashboard.jpg</div>'"><figcaption>The Grafana dashboard with live production data.</figcaption></figure>
+<figure><img src="images/grafana-dashboard.jpg" alt="Grafana dashboard with live production data" loading="lazy" onerror="this.outerHTML='<div class=ph>Add images/grafana-dashboard.jpg</div>'"><figcaption>The Grafana dashboard while the line is running.</figcaption></figure>
+<figure><img src="images/grafana-fault.jpg" alt="Grafana dashboard after a machine fault" loading="lazy" onerror="this.outerHTML='<div class=ph>Add images/grafana-fault.jpg</div>'"><figcaption>The same dashboard after the fault: state FAULT and one machine fault counted.</figcaption></figure>
 </div>
 </section>
 
@@ -119,7 +130,7 @@ footer{margin-top:80px;background:var(--ink);color:#d8dad6;padding:28px 0;font-s
 <div class="tools">
 <div><h3>Git and GitHub</h3><p>Every change is saved in Git. The code, the Docker set-up and this website live in one GitHub repository.</p></div>
 <div><h3>Docker</h3><p>Docker Compose starts the backend, InfluxDB and Grafana together, so it runs the same on any computer.</p></div>
-<div><h3>AI assistance</h3><p>AI tools helped with code and documentation. The prompts and the fixes for errors are listed in the report appendix.</p></div>
+<div><h3>AI assistance</h3><p>AI tools helped with code, documentation and this website. The most relevant prompts, the AI answers and the fixes for errors are listed in the report appendix.</p></div>
 </div>
 <pre>git clone https://github.com/mohsenrag1/pencil-production-line.git
 cd pencil-production-line
