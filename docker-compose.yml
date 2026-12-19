@@ -1,0 +1,63 @@
+services:
+  app:
+    build: .
+    container_name: leadline-hmi
+    ports:
+      - "5001:8000"
+    environment:
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_ORG: srh
+      INFLUX_BUCKET: pencil
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-leadline-dev-token}
+      STAGE_SECONDS: ${STAGE_SECONDS:-1.0}   # duration of one station
+      WEAR_SCALE: ${WEAR_SCALE:-1.0}         # >1 makes the tools wear out faster (for demos)
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: leadline-influxdb
+    ports:
+      - "8088:8086"
+    volumes:
+      - leadline-influx-data:/var/lib/influxdb2
+      - leadline-influx-config:/etc/influxdb2
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-leadline-influx-2026}
+      DOCKER_INFLUXDB_INIT_ORG: srh
+      DOCKER_INFLUXDB_INIT_BUCKET: pencil
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-leadline-dev-token}
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    container_name: leadline-grafana
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-leadline-grafana-2026}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/leadline.json
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-leadline-dev-token}   # used by the datasource provisioning file
+    volumes:
+      - leadline-grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - influxdb
+    restart: unless-stopped
+
+volumes:
+  leadline-influx-data:
+  leadline-influx-config:
+  leadline-grafana-data:

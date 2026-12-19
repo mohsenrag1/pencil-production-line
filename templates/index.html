@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Leadline | Operator panel</title>
+<style>
+:root{--ink:#25272b;--paper:#eef0ec;--white:#fbfbf8;--y:#f2b705;--mute:#62676d;--red:#c0392b;--green:#2e8b57;--amber:#d98e04}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center}header b{font-size:20px}header span{color:#c9ccd0;font-size:13px}
+main{max-width:1040px;margin:22px auto;padding:0 18px}.row{display:grid;gap:12px;margin-bottom:12px}.k{grid-template-columns:repeat(5,1fr)}.two{grid-template-columns:1.2fr 1fr}
+.c{background:var(--white);border:2px solid var(--ink);padding:14px 16px}.c small{color:var(--mute);display:block}.c strong{font-size:28px}
+#st{font-size:22px;font-weight:800;padding:6px 14px;border:2px solid var(--ink)}.RUNNING{background:#bfe3a8}.STOPPED{background:#ffd98a}.FAULT{background:#f3a6a0}
+#ban{display:none;background:#f3a6a0;border:2px solid var(--red);padding:12px 16px;margin-bottom:12px;font-weight:700}#ban.on{display:block}
+button{font:700 15px inherit;border:2px solid var(--ink);background:var(--y);padding:10px 16px;cursor:pointer;margin:0 8px 8px 0;box-shadow:3px 3px 0 var(--ink)}button:disabled{opacity:.4;cursor:not-allowed}button.s{background:var(--white)}
+.stn{margin:10px 0}.stn div{display:flex;justify-content:space-between;font-size:13px}.bar{height:9px;background:#d9dcd5;margin-top:3px}.bar i{display:block;height:100%;background:var(--green)}
+@media(max-width:760px){.k,.two{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><b>Leadline</b><span>Pencil production line 01 - operator panel</span></header>
+<main>
+<div id="ban"></div>
+<div class="row k"><div class="c"><small>Machine state</small><span id="st" class="STOPPED">STOPPED</span></div><div class="c"><small>Total pencils</small><strong id="t">0</strong></div><div class="c"><small>Good</small><strong id="g">0</strong></div><div class="c"><small>Defective</small><strong id="d">0</strong></div><div class="c"><small>Temperature</small><strong id="tp">22.0</strong> °C</div></div>
+<div class="row two">
+<div class="c"><b>Controls</b><p id="cur" style="margin:6px 0 12px;color:var(--mute)">Idle</p>
+<button id="bs" onclick="cmd('start')">START</button><button class="s" onclick="cmd('stop')">STOP</button><button class="s" onclick="cmd('reset')">RESET</button><button class="s" onclick="cmd('maintenance')">REPLACE TOOLS</button>
+<div id="q" style="margin-top:10px"><b>Last inspection:</b> <span id="qt">no pencil inspected yet</span></div></div>
+<div class="c"><b>Station tool wear</b><div id="w"></div></div></div>
+<div class="c"><small>Faults so far</small><strong id="f">0</strong> <span style="color:var(--mute)"> Faults: over-temperature, worn tools, mechanical jam.</span></div>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+async function cmd(a){try{const r=await fetch('/api/'+a,{method:'POST'});const d=await r.json();if(!r.ok)alert(d.message);load()}catch(e){alert('Backend not reachable')}}
+async function load(){try{const s=await(await fetch('/api/status')).json(),F=s.machine_state==='FAULT';
+$('st').textContent=s.machine_state;$('st').className=s.machine_state;$('t').textContent=s.total_products;$('g').textContent=s.good_products;$('d').textContent=s.defective_products;$('tp').textContent=s.temperature.toFixed(1);$('f').textContent=s.faults_total;
+$('cur').textContent=s.current_station;$('bs').disabled=F||s.machine_state==='RUNNING';
+$('ban').className=F?'on':'';$('ban').textContent=F?'MACHINE FAULT at '+s.fault_time+': '+s.fault_reason:'';
+$('qt').textContent=!s.total_products?'no pencil inspected yet':s.last_defect_reason?'REJECTED - station '+s.last_defect_station+': '+s.last_defect_reason:'passed';
+$('w').innerHTML=s.stations.map((n,i)=>{const w=s.wear[i];return '<div class="stn"><div><span>'+(i+1)+'. '+n+'</span><b>'+w.toFixed(0)+' %</b></div><div class="bar"><i style="width:'+w+'%;background:'+(w>=85?'var(--red)':w>=60?'var(--amber)':'var(--green)')+'"></i></div></div>'}).join('');
+}catch(e){}}
+setInterval(load,1000);load();
+</script></body></html>
